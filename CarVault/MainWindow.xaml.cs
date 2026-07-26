@@ -1,4 +1,7 @@
-﻿using System.Text;
+﻿using CarVault.Data;
+using CarVault.Models;
+using QuestPDF.Fluent;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,8 +11,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using CarVault.Data;
-using CarVault.Models;
 
 namespace CarVault
 {
@@ -153,7 +154,32 @@ namespace CarVault
                 return;
             }
 
-            MessageBox.Show($"Генерирането на PDF сервизна книжка за {_selectedVehicle.Make} {_selectedVehicle.Model} ще бъде добавено в следващата стъпка!", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
+            try
+            {
+                QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
+                var logs = Database.GetLogsForVehicle(_selectedVehicle.Id);
+
+                string exportFolder = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ServiceBooks");
+                System.IO.Directory.CreateDirectory(exportFolder);
+
+                string cleanPlate = string.IsNullOrWhiteSpace(_selectedVehicle.LicensePlate) ? "NoPlate" : _selectedVehicle.LicensePlate.Replace(" ", "");
+                string fileName = $"{_selectedVehicle.Make}_{_selectedVehicle.Model}_{cleanPlate}_ServiceBook.pdf";
+                string filePath = System.IO.Path.Combine(exportFolder, fileName);
+
+                var document = new CarVault.Helpers.ServiceBookDocument(_selectedVehicle, logs);
+                document.GeneratePdf(filePath);
+
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = filePath,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Възникна грешка при генерирането на PDF документа:\n\n{ex.Message}", "Грешка при експорт", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }
