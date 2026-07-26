@@ -1,16 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.IO;
-using System.Text;
-using CarVault.Models;
+﻿using CarVault.Models;
 using Dapper;
 using Microsoft.Data.Sqlite;
+using System.Data;
+using System.IO;
 
 namespace CarVault.Data
 {
-    public class Database
+    public static class Database
     {
+
         private static readonly string DbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "carvault.db");
         private static readonly string ConnectionString = $"Data Source={DbPath}";
 
@@ -56,16 +54,18 @@ namespace CarVault.Data
             connection.Execute(createLogsTable);
         }
 
+        #region Методи за работа с автомобили (Vehicles CRUD)
+
         public static List<Vehicle> GetAllVehicles()
         {
             using var db = GetConnection();
-            return (List<Vehicle>)db.Query<Vehicle>("SELECT * FROM Vehicles ORDER BY Make, Model");
+            return db.Query<Vehicle>("SELECT * FROM Vehicles ORDER BY Make, Model").ToList();
         }
 
         public static void SaveVehicle(Vehicle vehicle)
         {
             using var db = GetConnection();
-            if(vehicle.Id == 0)
+            if (vehicle.Id == 0)
             {
                 string sql = @"INSERT INTO Vehicles (Make, Model, Year, Engine, Vin, LicensePlate, CurrentMileage) 
                                VALUES (@Make, @Model, @Year, @Engine, @Vin, @LicensePlate, @CurrentMileage);";
@@ -84,7 +84,19 @@ namespace CarVault.Data
         public static void DeleteVehicle(int id)
         {
             using var db = GetConnection();
-            db.Execute("DELETE FROM Vehicles WHERE Id = @Id;", new { id });
+            db.Execute("DELETE FROM Vehicles WHERE Id = @id", new { id });
+        }
+
+        #endregion
+
+        #region Методи за работа със сервизната история (ServiceLogs CRUD)
+
+        public static List<ServiceLog> GetLogsForVehicle(int vehicleId)
+        {
+            using var db = GetConnection();
+            return db.Query<ServiceLog>(
+                "SELECT * FROM ServiceLogs WHERE VehicleId = @vehicleId ORDER BY ServiceDate DESC, MileageAtService DESC",
+                new { vehicleId }).ToList();
         }
 
         public static void SaveServiceLog(ServiceLog log)
@@ -113,5 +125,7 @@ namespace CarVault.Data
             using var db = GetConnection();
             db.Execute("DELETE FROM ServiceLogs WHERE Id = @id", new { id });
         }
+
+        #endregion
     }
 }

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace CarVault.Models
+﻿namespace CarVault.Models
 {
     public class Vehicle
     {

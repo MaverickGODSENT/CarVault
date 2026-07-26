@@ -1,5 +1,4 @@
-﻿using System.Configuration;
-using System.Data;
+﻿using CarVault.Data;
 using System.Windows;
 
 namespace CarVault
@@ -9,6 +8,13 @@ namespace CarVault
     /// </summary>
     public partial class App : Application
     {
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+          
+            Database.InitializeDatabase();
+        }
     }
 
 }

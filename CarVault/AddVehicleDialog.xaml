@@ -1,0 +1,60 @@
+﻿<Window x:Class="CarVault.AddVehicleDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Добавяне на автомобил в CarVault" Height="380" Width="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#1E1E24" Foreground="White" FontFamily="Segoe UI">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="🚘 Нова кола в гаража" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+
+        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,5,10">
+            <TextBlock Text="Марка (напр. Audi):" FontSize="11" Foreground="#888896"/>
+            <TextBox x:Name="txtMake" Margin="0,2,0,0" Padding="5"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="1" Margin="5,0,0,10">
+            <TextBlock Text="Модел (напр. A3):" FontSize="11" Foreground="#888896"/>
+            <TextBox x:Name="txtModel" Margin="0,2,0,0" Padding="5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,5,10">
+            <TextBlock Text="Година (напр. 2001):" FontSize="11" Foreground="#888896"/>
+            <TextBox x:Name="txtYear" Margin="0,2,0,0" Padding="5"/>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.Column="1" Margin="5,0,0,10">
+            <TextBlock Text="Двигател (напр. 1.8T):" FontSize="11" Foreground="#888896"/>
+            <TextBox x:Name="txtEngine" Margin="0,2,0,0" Padding="5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,5,10">
+            <TextBlock Text="Рег. номер (напр. СВ1234АВ):" FontSize="11" Foreground="#888896"/>
+            <TextBox x:Name="txtPlate" Margin="0,2,0,0" Padding="5"/>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Grid.Column="1" Margin="5,0,0,10">
+            <TextBlock Text="Текущ пробег (км):" FontSize="11" Foreground="#888896"/>
+            <TextBox x:Name="txtMileage" Margin="0,2,0,0" Padding="5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Margin="0,0,0,15">
+            <TextBlock Text="VIN номер (разима):" FontSize="11" Foreground="#888896"/>
+            <TextBox x:Name="txtVin" Margin="0,2,0,0" Padding="5"/>
+        </StackPanel>
+
+        <Button Grid.Row="5" Grid.ColumnSpan="2" Content="✔ ДОБАВИ В ГАРАЖА" Background="#007ACC" Foreground="White" 
+                FontWeight="Bold" Padding="10" Click="btnSave_Click"/>
+    </Grid>
+</Window>
