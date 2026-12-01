@@ -1,4 +1,7 @@
-﻿namespace CarVault.Models
+﻿using System;
+using System.Collections.Generic;
+
+namespace CarVault.Models
 {
     public class ServiceLog
     {
@@ -11,5 +14,6 @@
         public string PartsReplaced { get; set; } = "";
         public decimal TotalCost { get; set; }
         public string Notes { get; set; } = "";
+        public List<ServicePart> Parts { get; set; } = new List<ServicePart>();
     }
 }

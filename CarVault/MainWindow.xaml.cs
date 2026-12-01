@@ -1,30 +1,38 @@
 ﻿using CarVault.Data;
 using CarVault.Models;
 using QuestPDF.Fluent;
-using System.Text;
+using System;
+using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace CarVault
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         private Vehicle? _selectedVehicle;
+        private ObservableCollection<ServicePart> _parts = new();
 
         public MainWindow()
         {
             InitializeComponent();
+
+            dgParts.ItemsSource = _parts;
+            _parts.CollectionChanged += (s, e) => RecalculateTotal();
+
             LoadVehicles();
+        }
+
+        private void dgParts_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(RecalculateTotal), System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        private void RecalculateTotal()
+        {
+            decimal total = _parts.Sum(p => p.Total);
+            txtTotalCost.Text = $"{total:0.00} EUR";
         }
 
         private void LoadVehicles()
@@ -120,8 +128,19 @@ namespace CarVault
                 return;
             }
 
+            dgParts.CommitEdit(DataGridEditingUnit.Cell, true);
+            dgParts.CommitEdit(DataGridEditingUnit.Row, true);
+
+            var validParts = _parts
+                .Where(p => !string.IsNullOrWhiteSpace(p.Name) || p.UnitPrice > 0)
+                .ToList();
+
             int.TryParse(txtMileage.Text, out int mileage);
-            decimal.TryParse(txtCost.Text.Replace(".", ","), out decimal cost);
+            decimal totalCost = validParts.Sum(p => p.Total);
+
+            string formattedParts = validParts.Count > 0
+                ? string.Join(", ", validParts.Select(p => $"{p.Name.Trim()} ({p.Quantity:0.##} {p.Measure} x {p.UnitPrice:0.00}€)"))
+                : "Няма описани части";
 
             var log = new ServiceLog
             {
@@ -130,16 +149,17 @@ namespace CarVault
                 MileageAtService = mileage == 0 ? _selectedVehicle.CurrentMileage : mileage,
                 Title = txtTitle.Text.Trim(),
                 WorkshopName = txtWorkshop.Text.Trim(),
-                PartsReplaced = txtParts.Text.Trim(),
-                TotalCost = cost
+                PartsReplaced = formattedParts,
+                TotalCost = totalCost,
+                Parts = validParts
             };
 
             Database.SaveServiceLog(log);
 
             txtTitle.Clear();
             txtWorkshop.Clear();
-            txtCost.Clear();
-            txtParts.Clear();
+            _parts.Clear();
+            RecalculateTotal();
 
             int currentIndex = lstVehicles.SelectedIndex;
             LoadVehicles();

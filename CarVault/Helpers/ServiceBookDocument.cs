@@ -23,10 +23,9 @@ namespace CarVault.Helpers
         {
             container.Page(page =>
             {
-                // Залагаме сигурни маржини (15pt), за да събираме максимално информация без препълване
                 page.Margin(15);
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(x => x.FontSize(9).FontFamily(Fonts.Arial));
+                page.DefaultTextStyle(x => x.FontSize(9));
 
                 page.Header().Element(ComposeHeader);
                 page.Content().Element(ComposeContent);
@@ -39,15 +38,13 @@ namespace CarVault.Helpers
         {
             container.BorderBottom(2).BorderColor(Colors.Blue.Medium).PaddingBottom(10).Row(row =>
             {
-                // Лява част: Заглавие и марка/модел
                 row.RelativeItem().Column(col =>
                 {
-                    col.Item().Text("📑 ОФИЦИАЛНА СЕРВИЗНА КНИЖКА").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+                    col.Item().Text("ОФИЦИАЛНА СЕРВИЗНА КНИЖКА").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
                     col.Item().PaddingTop(4).Text($"{_vehicle.Make} {_vehicle.Model} ({_vehicle.Year} г.)").FontSize(14).Bold();
                     col.Item().Text($"Регистрационен номер: {_vehicle.LicensePlate}").FontSize(10).FontColor(Colors.Grey.Darken2);
                 });
 
-                // Дясна част: Технически детайли
                 row.ConstantItem(220).Border(1).BorderColor(Colors.Grey.Medium).Background(Colors.Grey.Lighten3).Padding(8).Column(col =>
                 {
                     col.Item().Text("ТЕХНИЧЕСКИ ПАСПОРТ").FontSize(8).Bold().FontColor(Colors.Grey.Darken2);
@@ -68,18 +65,16 @@ namespace CarVault.Helpers
 
                 col.Item().Table(table =>
                 {
-                    // Пропорции на колоните
                     table.ColumnsDefinition(columns =>
                     {
-                        columns.ConstantColumn(65);  // Дата
-                        columns.ConstantColumn(60);  // Пробег
-                        columns.RelativeColumn(2);   // Заглавие / Дейност
-                        columns.RelativeColumn(1.2f);// Сервиз
-                        columns.RelativeColumn(2);   // Вложени части
-                        columns.ConstantColumn(60);  // Цена
+                        columns.ConstantColumn(65);   // Дата
+                        columns.ConstantColumn(65);   // Пробег
+                        columns.RelativeColumn(1.8f); // Заглавие / Дейност
+                        columns.RelativeColumn(1.1f); // Сервиз
+                        columns.RelativeColumn(2.2f); // Вложени части
+                        columns.ConstantColumn(65);   // Цена
                     });
 
-                    // Заглавен ред на таблицата
                     table.Header(header =>
                     {
                         void Style(IContainer c, string t) => c.Border(1).BorderColor(Colors.Grey.Medium)
@@ -90,11 +85,10 @@ namespace CarVault.Helpers
                         Style(header.Cell(), "Пробег");
                         Style(header.Cell(), "Име на ремонт / Дейност");
                         Style(header.Cell(), "Сервиз / Гараж");
-                        Style(header.Cell(), "Сменени части (OEM)");
+                        Style(header.Cell(), "Сменени части и труд");
                         Style(header.Cell(), "Стойност");
                     });
 
-                    // Ако няма записи, извеждаме 1 ред с пояснение
                     if (_logs.Count == 0)
                     {
                         table.Cell().ColumnSpan(6).Border(1).BorderColor(Colors.Grey.Lighten1).Padding(10).AlignCenter()
@@ -102,46 +96,46 @@ namespace CarVault.Helpers
                         return;
                     }
 
-                    // Обхождаме и изчертаваме всички ремонти
                     foreach (var log in _logs)
                     {
-                        void CellStyle(IContainer c, string t, bool alignRight = false, bool bold = false)
+                        void CellStyle(IContainer c, string t, string align = "left", bool bold = false)
                         {
                             var cell = c.BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2)
                                         .BorderLeft(0.5f).BorderRight(0.5f).MinHeight(20).Padding(3);
 
-                            if (alignRight) cell = cell.AlignRight();
+                            IContainer aligned = align == "right" ? cell.AlignRight()
+                                             : align == "center" ? cell.AlignCenter()
+                                             : cell.AlignLeft();
 
-                            if (bold) cell.Text(t).FontSize(8.5f).Bold();
-                            else cell.Text(t).FontSize(8f);
+                            if (bold) aligned.Text(t).FontSize(8.5f).Bold();
+                            else aligned.Text(t).FontSize(8f);
                         }
 
-                        CellStyle(table.Cell().AlignCenter(), log.ServiceDate.ToString("dd.MM.yyyy"));
-                        CellStyle(table.Cell().AlignCenter(), $"{log.MileageAtService:N0} км");
-                        CellStyle(table.Cell(), log.Title, false, true);
-                        CellStyle(table.Cell(), log.WorkshopName);
-                        CellStyle(table.Cell(), log.PartsReplaced);
-                        CellStyle(table.Cell(), $"{log.TotalCost:0.00} лв.", true, true);
+                        CellStyle(table.Cell(), log.ServiceDate.ToString("dd.MM.yyyy"), "center");
+                        CellStyle(table.Cell(), $"{log.MileageAtService:N0} км", "center");
+                        CellStyle(table.Cell(), log.Title, "left", true);
+                        CellStyle(table.Cell(), log.WorkshopName, "left");
+                        CellStyle(table.Cell(), log.PartsReplaced, "left");
+                        CellStyle(table.Cell(), $"{log.TotalCost:0.00} EUR", "right", true);
                     }
                 });
 
-                // Каре с тотална статистика под таблицата
                 decimal totalSpent = _logs.Sum(l => l.TotalCost);
                 col.Item().PaddingTop(10).AlignRight().Table(t =>
                 {
-                    t.ColumnsDefinition(c => { c.ConstantColumn(150); c.ConstantColumn(80); });
+                    t.ColumnsDefinition(c => { c.ConstantColumn(165); c.ConstantColumn(85); });
 
                     t.Cell().Background(Colors.Grey.Lighten3).Border(1).BorderColor(Colors.Grey.Medium).Padding(4).AlignRight()
                      .Text("ОБЩА СУМА ЗА ЧАСТИ И ТРУД:").FontSize(8).Bold();
 
                     t.Cell().Background(Colors.Blue.Lighten4).Border(1).BorderColor(Colors.Grey.Medium).Padding(4).AlignRight()
-                     .Text($"{totalSpent:0.00} лв.").FontSize(9).Bold().FontColor(Colors.Blue.Darken3);
+                     .Text($"{totalSpent:0.00} EUR").FontSize(9).Bold().FontColor(Colors.Blue.Darken3);
                 });
             });
         }
         #endregion
 
-        #region Фугър: Номерация на страници и печат на доверие
+        #region Футър: Номерация на страници и печат на доверие
         private void ComposeFooter(IContainer container)
         {
             container.BorderTop(0.5f).BorderColor(Colors.Grey.Medium).PaddingTop(5).Row(row =>
